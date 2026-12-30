@@ -277,7 +277,8 @@ class AsyncTest extends ConsoleExtends
 
         foreach( ['db__new-report' => 0, 'db__old-report' => 600, 'db__process' => 600] as $key => $age )
         {
-            DB::insert('AsyncTestFiles', ['procKey' => $key, 'data' => '{}', 'addDate' => date('Y-m-d H:i:s', time() - $age)]);
+            # CURRENT_TIMESTAMP is always UTC in SQLite.
+            DB::insert('AsyncTestFiles', ['procKey' => $key, 'data' => '{}', 'addDate' => gmdate('Y-m-d H:i:s', time() - $age)]);
         }
 
         $this->assertSame(1, Async::clear(5));

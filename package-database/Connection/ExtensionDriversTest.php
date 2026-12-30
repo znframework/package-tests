@@ -175,6 +175,7 @@ class ExtensionDriversTest extends \PHPUnit\Framework\TestCase
         $this->assertSame([['connection', 'DELETE FROM a'], ['connection', 'SELECT * FROM a'], ['connection', 'SELECT * FROM b']], FakeFunctions::calls('oci_parse'));
 
         $this->assertColumnData($db, ['ID' => ['NUMBER', 22], 'NAME' => ['VARCHAR2', 255]]);
+        $this->assertSame(['ID', 'NAME'], $db->columns());
         $this->assertSame(5, $db->numRows());
         $this->assertSame(['array'], $db->fetchArray());
         $this->assertSame(['assoc'], $db->fetchAssoc());

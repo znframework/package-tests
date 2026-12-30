@@ -97,9 +97,9 @@ class MailScenariosTest extends AuthenticationExtends
         $password = $this->row()->password;
 
         $this->assertNotEquals('old', $password);
-        $this->assertStringContainsString
+        $this->assertPattern
         (
-            'password/change/' . base64_encode('member') . '/' . base64_encode($password), 
+            '~password/change/' . $this->segment('member') . '/[a-f0-9]{64}' . $this->segment($password) . '~', 
             $this->mailer->sent('content')[0][0]
         );
     }
@@ -129,7 +129,52 @@ class MailScenariosTest extends AuthenticationExtends
         $_SERVER['REQUEST_URI'] = '/' . BASE_DIR . 'change/' . substr($url, strlen('https://example.com/change/'));
 
         $this->assertTrue($forgot->passwordChangeComplete('home'));
-        $this->assertEquals(base64_decode(explode('/', $url)[5]), $this->row()->password);
+
+        $password = $this->row()->password;
+
+        $this->assertStringEndsWith($this->segment($password), $url);
+
+        # The link can only be used once.
+        DB::where('username', 'member')->update(self::table, ['password' => 'other']);
+
+        $this->assertFalse($forgot->passwordChangeComplete('home'));
+        $this->assertEquals('other', $this->row()->password);
+    }
+
+    public function testInvalidPasswordChangeLinks()
+    {
+        $this->insert();
+
+        $forgot = $this->make(ForgotPassword::class);
+
+        $links =
+        [
+            'without signature' => base64_encode('member') . '/' . base64_encode('new'),
+            'wrong signature'   => $this->segment('member') . '/' . str_repeat('a', 64) . $this->segment('new'),
+            'without password'  => $this->segment('member') . '/' . str_repeat('a', 64),
+            'unknown user'      => $this->segment('nobody') . '/' . str_repeat('a', 64) . $this->segment('new')
+        ];
+
+        foreach( $links as $type => $segments )
+        {
+            Properties::$error = NULL;
+
+            $_SERVER['REQUEST_URI'] = '/' . BASE_DIR . 'change/' . $segments;
+
+            $this->assertFalse($forgot->passwordChangeComplete('home'), $type);
+            $this->assertEquals('You are not registered on the system or your username is incorrect!', Properties::$error, $type);
+            $this->assertEquals('old', $this->row()->password, $type);
+        }
+    }
+
+    protected function segment(string $data) : string
+    {
+        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+    }
+
+    protected function assertPattern(string $pattern, string $string)
+    {
+        $this->assertSame(1, preg_match($pattern, $string), $string);
     }
 
     public function testForgotPasswordByUsername()

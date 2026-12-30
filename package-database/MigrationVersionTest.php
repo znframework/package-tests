@@ -52,7 +52,10 @@ class MigrationVersionTest extends DatabaseExtends
         $this->assertFalse($migration->delete('Example', 12));
         $this->assertTrue($migration->delete('Example'));
 
-        $this->invoke($migration, 'deleteAllVersionDirectoryIfExists', 'Example', 'all');
+        $this->assertTrue($migration->create('Example', 1));
+        $this->assertTrue($migration->create('Example', 2));
+        $this->assertTrue($migration->delete('Example', 'all'));
+        $this->assertFalse($migration->delete('Example', 'all'));
 
         $this->assertFalse(is_dir(self::path . 'ExampleVersion'));
     }

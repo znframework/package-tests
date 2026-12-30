@@ -24,6 +24,20 @@ class AlignAndTypeTest extends \PHPUnit\Framework\TestCase
         }
     }
 
+    public function testPNGQuality()
+    {
+        $path  = sys_get_temp_dir() . '/znpngquality.png';
+        $image = imagecreatetruecolor(4, 3);
+
+        foreach( [0, 5, 9, 10, 11, 90, 100] as $quality )
+        {
+            $this->assertTrue(ImageTypeCreator::create($image, $path, $quality), $quality);
+            $this->assertSame('image/png', getimagesize($path)['mime'], $quality);
+
+            unlink($path);
+        }
+    }
+
     public function testImageTypes()
     {
         $mimes = ['png' => 'image/png', 'gif' => 'image/gif', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];

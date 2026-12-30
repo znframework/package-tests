@@ -119,7 +119,7 @@ class FTPTest extends \PHPUnit\Framework\TestCase
             ['ftp_rmdir' , 'deleteFolder', ['a']               , ['a']                      , Exception\FolderNotFoundException::class],
             ['ftp_chdir' , 'changeFolder', ['a']               , ['a']                      , Exception\FolderChangeDirException::class],
             ['ftp_rename', 'rename'      , ['a', 'b']          , ['a', 'b']                 , Exception\FolderChangeNameException::class],
-            ['ftp_delete', 'deleteFile'  , ['a.txt']           , ['a.txt']                  , NULL],
+            ['ftp_delete', 'deleteFile'  , ['a.txt']           , ['a.txt']                  , Exception\FileNotFoundException::class],
             ['ftp_chmod' , 'permission'  , ['a.txt', 0644]     , [0644, 'a.txt']            , Exception\IOException::class],
             ['ftp_put'   , 'upload'      , ['l', 'r', 'ascii'] , ['r', 'l', self::mode('ASCII')] , Exception\FileRemoteUploadException::class],
             ['ftp_get'   , 'download'    , ['r', 'l', 'binary'], ['l', 'r', self::mode('BINARY')], Exception\FileRemoteDownloadException::class]

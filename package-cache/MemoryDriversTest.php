@@ -56,9 +56,11 @@ class MemoryDriversTest extends CacheExtends
 
     public function testRedis()
     {
-        $server = $this->server(['get' => 'value', 'set' => true, 'incr' => 3, 'decr' => 1, 'flushDB' => true, 'info' => ['version' => 1], 'close' => true]);
+        $server = $this->server(['get' => 'value', 'set' => true, 'del' => 1, 'incr' => 3, 'decr' => 1, 'flushDB' => true, 'info' => ['version' => 1], 'close' => true]);
 
         $driver = $this->withoutConstructor(Drivers\RedisDriver::class, ['redis' => $server]);
+
+        $this->assertEquals(1, $driver->delete('key'));
 
         $this->assertSame('value', $driver->select('key'));
         $this->assertTrue($driver->insert('key', 'value', 60, false));
@@ -71,7 +73,7 @@ class MemoryDriversTest extends CacheExtends
 
         $this->assertSame
         (
-            [['get', 'key'], ['set', 'key', 'value', 60], ['incr', 'key', 2], ['decr', 'key', 2], ['flushDB'], ['info'], ['close']], 
+            [['del', 'key'], ['get', 'key'], ['set', 'key', 'value', 60], ['incr', 'key', 2], ['decr', 'key', 2], ['flushDB'], ['info'], ['close']], 
             $server->calls
         );
     }

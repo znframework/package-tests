@@ -16,7 +16,7 @@ class ExcelTest extends FilesystemExtends
             ], 'excel', true);
         });   
 
-        $this->assertIsString($content);
+        $this->assertSame("\xEF\xBB\xBF1\t2\t3" . EOL . "1\t2\t3" . EOL, $content);
     }
 
     public function testArrayToCSV()

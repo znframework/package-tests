@@ -49,6 +49,16 @@ class FormValuesTest extends HypertextExtends
         $this->assertStringContainsString('checked', (string) $form->checkbox('langs', 'js'));
         $this->assertStringNotContainsString('checked', (string) $form->checkbox('langs', 'css'));
 
+        // The column may be missing, NULL, numeric or contain an empty list.
+        $values = $this->form(['null' => NULL, 'one' => 1, 'zero' => '0', 'list' => '[]']);
+
+        $this->assertStringContainsString('checked', (string) $values->checkbox('one', '1'));
+
+        foreach( ['missing', 'null', 'zero', 'list'] as $name )
+        {
+            $this->assertStringNotContainsString('checked', (string) $values->checkbox($name, '1'), $name);
+        }
+
         $this->assertStringContainsString('<option value="2" selected="selected">', (string) $form->select('city', [1 => 'A', 2 => 'B']));
         $this->assertStringContainsString('>text</textarea>', (string) $form->textarea('note'));
     }
