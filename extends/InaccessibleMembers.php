@@ -6,6 +6,13 @@
 trait InaccessibleMembers
 {
     /**
+     * Keeps static property values. [[class, property, value], ...]
+     * 
+     * @var array
+     */
+    protected $keptStatics = [];
+
+    /**
      * Creates an instance without connecting to the external system.
      */
     protected function withoutConstructor(string $class, array $properties = [])
@@ -51,5 +58,46 @@ trait InaccessibleMembers
             return is_object($target) ? $target->$method(...$parameters) : static::$method(...$parameters);
 
         }, NULL, $class)();
+    }
+
+    /**
+     * Keeps the values of static properties until restoreStatics() is called.
+     * 
+     * @param array $properties - ['class' => ['property', ...]]
+     */
+    protected function keepStatics(array $properties)
+    {
+        foreach( $properties as $class => $names )
+        {
+            foreach( $names as $name )
+            {
+                $this->keptStatics[] = [$class, $name, $this->getProperty($class, $name)];
+            }
+        }
+    }
+
+    protected function restoreStatics()
+    {
+        foreach( $this->keptStatics as [$class, $name, $value] )
+        {
+            $this->setProperty($class, $name, $value);
+        }
+
+        $this->keptStatics = [];
+    }
+
+    /**
+     * Keeps the configuration. 
+     * 
+     * A configuration file is read only once, so all files are loaded before keeping.
+     */
+    protected function keepConfig()
+    {
+        foreach( array_merge(glob(SETTINGS_DIR . '*.php'), glob(CONFIG_DIR . '*.php')) as $file )
+        {
+            \ZN\Config::get(basename($file, '.php'));
+        }
+
+        $this->keepStatics([\ZN\Config::class => ['config', 'setConfigs']]);
     }
 }
