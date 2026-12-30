@@ -63,6 +63,7 @@ class DriverSyntaxTest extends DatabaseExtends
             ['modifyColumn'           , ['a', ['name' => 'VARCHAR(10)']]  , 'ALTER TABLE a ALTER COLUMN name TYPE VARCHAR(10);'],
             ['modifyColumn'           , ['a', self::columns]              , 'ALTER TABLE a ALTER COLUMN name TYPE VARCHAR(10);ALTER TABLE a ALTER COLUMN name SET NOT NULL;'],
             ['renameColumn'           , ['a', ['old' => 'new']]           , 'ALTER TABLE a RENAME COLUMN old TO new;'],
+            ['renameColumn'           , ['a', ['old new' => ['INT']]]     , 'ALTER TABLE a RENAME COLUMN old TO new;'],
             ['addColumn'              , ['a', self::columns]              , 'ALTER TABLE a ADD name VARCHAR(10) NOT NULL;'],
             ['dropColumn'             , ['a', 'name']                     , 'ALTER TABLE a DROP COLUMN name;'],
             ['dropIndex'              , ['i', 'a']                        , 'DROP INDEX i;'],
@@ -74,6 +75,15 @@ class DriverSyntaxTest extends DatabaseExtends
 
         $this->assertStringContainsString('CREATE SEQUENCE IF NOT EXISTS users_id_seq START WITH 5;', $extras);
         $this->assertStringContainsString("SET DEFAULT nextval('users_id_seq');", $extras);
+    }
+
+    public function testSQLite()
+    {
+        $this->assertStatements(new SQLite\DBForge, 
+        [
+            ['renameColumn'           , ['a', ['old' => 'new']]           , 'ALTER TABLE a RENAME COLUMN old TO new;'],
+            ['renameColumn'           , ['a', ['old new' => ['INT']]]     , 'ALTER TABLE a RENAME COLUMN old TO new;']
+        ]);
     }
 
     public function testSQLServer()

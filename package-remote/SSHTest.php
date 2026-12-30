@@ -99,7 +99,11 @@ class SSHTest extends \PHPUnit\Framework\TestCase
 
         $ssh->command('ls')->command('-la')->run();
 
-        $this->assertSame('output of ls -la', trim($ssh->output()));
+        $this->assertSame('output of ls -la', $ssh->output());
+
+        $ssh->command('ls /home/')->run();
+
+        $this->assertSame('output of ls /home/', $ssh->output());
 
         $ssh->run('pwd');
 
