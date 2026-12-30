@@ -9,7 +9,7 @@ class ODBCForgeTest extends DatabaseExtends
 
     public function testRenameColumn()
     {
-        $this->assertEquals('ALTER TABLE table RENAME COLUMN  column;', (new ODBC\DBForge)->renameColumn('table', 'column'));
+        $this->assertFalse((new ODBC\DBForge)->renameColumn('table', ['column' => 'recolumn']));
     }
 
     public function testDropIndex()
