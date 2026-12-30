@@ -37,6 +37,27 @@ class MethodTest extends AuthorizationExtends
         $this->assertFalse(Permission::post(4));
     }
 
+    public function testGetMethod()
+    {
+        $_GET = ['delete' => true];
+
+        $this->assertTrue (Method::get(1));
+        $this->assertFalse(Method::get(2));
+        $this->assertFalse(Method::get(4));
+
+        $_GET = [];
+    }
+
+    public function testRequestMethod()
+    {
+        $_REQUEST = ['update' => true];
+
+        $this->assertTrue (Method::request(2));
+        $this->assertFalse(Method::request(3));
+
+        $_REQUEST = [];
+    }
+
     public function testUsePredfined()
     {
         $this->assertEmpty(Method::use());

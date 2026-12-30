@@ -74,15 +74,9 @@ class ZerocoreExtends extends \ZN\Test\GlobalExtends
             }
         };
 
-        $this->configurableMock = new class
-        {
-            use Ability\Configurable;
-        };
+        $this->configurableMock = new ConfigurableMock;
 
-        $this->speechMock = new class
-        {
-            use Ability\Speech;
-        };
+        $this->speechMock = new SpeechMock;
 
         $this->containerMock = new class
         {

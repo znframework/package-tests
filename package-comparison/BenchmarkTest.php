@@ -72,10 +72,7 @@ class BenchmarkTest extends \PHPUnit\Framework\TestCase
         Benchmark::end('test4');
 
         Benchmark::start('test5');
-        for( $i = 1; $i < 10000; $i++ )
-        {
-
-        }
+        usleep(5000);
         Benchmark::end('test5');
 
         $this->assertTrue(Benchmark::elapsedTime('test4') != Benchmark::elapsedTime('test5'));
