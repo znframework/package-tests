@@ -1,0 +1,87 @@
+name: PHPUnit
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    name: PHP ${{ matrix.php-versions }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-versions: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+
+    services:
+      mysql:
+        image: mysql:5.7
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: --health-cmd=pg_isready --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - name: Checkout framework
+        uses: actions/checkout@v4
+        with:
+          repository: znframework/fullpack-edition
+          ref: develop
+
+      - name: Checkout tests
+        uses: actions/checkout@v4
+        with:
+          path: Internal/package-tests
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-versions }}
+          tools: composer, pecl
+          extensions: imagick, sqlsrv-beta
+          coverage: none
+        env:
+          update: true
+
+      - name: Install memcached driver
+        uses: niden/actions-memcached@v7
+
+      - name: Install redis driver
+        uses: getong/redis-action@v1
+        with:
+          redis password: 'zntest'
+
+      - name: Install dependencies
+        run: composer update --ansi --no-interaction
+
+      - name: Check PHPUnit tests
+        run: script -e -c "Internal/package-composer/bin/phpunit -v --no-coverage" phpunit.log
+
+      # Failed tests are listed on the summary page of the run.
+      - if: always()
+        name: List results
+        run: |
+          php -v | head -1
+          summary=$(sed 's/\x1b\[[0-9;]*m//g' phpunit.log | tr -d '\r' | grep -E -A4 '^[0-9]+\) |^(OK|Tests:|PHP Fatal)' | head -c 30000)
+          summary="${summary//'%'/'%25'}"
+          echo "::notice title=PHP ${{ matrix.php-versions }}::${summary//$'\n'/'%0A'}"
