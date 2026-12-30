@@ -44,13 +44,13 @@ jobs:
 
     steps:
       - name: Checkout framework
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: znframework/fullpack-edition
           ref: develop
 
       - name: Checkout tests
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: Internal/package-tests
 
@@ -59,7 +59,8 @@ jobs:
         with:
           php-version: ${{ matrix.php-versions }}
           tools: composer, pecl
-          extensions: imagick, sqlsrv-beta
+          # The classes of mongodb are replaced by the tests.
+          extensions: imagick, sqlsrv-beta, :mongodb
           coverage: none
         env:
           update: true

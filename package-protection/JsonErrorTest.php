@@ -8,7 +8,8 @@ class JsonErrorTest extends ProtectionExtends
     {
         Json::check('{"foo""Foo","bar":"Bar"}');
 
-        $this->assertEquals('Syntax error', Json::error());
+        # PHP 8.6 adds the location of the error.
+        $this->assertStringStartsWith('Syntax error', Json::error());
     }
 
     public function testErrno()
