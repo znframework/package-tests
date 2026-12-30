@@ -42,9 +42,9 @@ class PageRenderTest extends ZerocoreExtends
 
     public function tearDown() : void
     {
-        FakeFunctions::stop();
-
         $this->restoreStatics();
+
+        FakeFunctions::stop();
 
         $_SERVER = $this->server;
 
@@ -377,6 +377,8 @@ class PageRenderTest extends ZerocoreExtends
     public function testRouteWithSpecialPattern()
     {
         # Routes of other tests are not included.
+        $this->keepStatics([Singleton::class => ['singleton']]);
+        $this->setProperty(Singleton::class, 'singleton', array_diff_key($this->getProperty(Singleton::class, 'singleton'), ['ZN\Routing\Route' => true]));
         $this->setProperty(Config::class, 'setConfigs', []);
         $this->setProperty(Config::class, 'config', ['Routing' => ['patternType' => 'special', 'changeUri' => ['user-{word}' => 'user/profile']]] 
                                                   + $this->getProperty(Config::class, 'config'));

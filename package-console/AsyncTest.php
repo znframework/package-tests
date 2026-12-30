@@ -3,6 +3,7 @@
 use DB;
 use Config;
 use DBForge;
+use ZN\Singleton;
 use ZN\Test\FakeFunctions;
 use ZN\Test\InaccessibleMembers;
 
@@ -39,6 +40,14 @@ class AsyncTest extends ConsoleExtends
         Config::set('Services', 'processor', ['path' => self::directory . '../php', 'driver' => 'exec']);
         Config::set('Database', 'database', self::database);
 
+        // Connections of other tests are not used.
+        $this->keepStatics([Singleton::class => ['singleton']]);
+        $this->setProperty(Singleton::class, 'singleton', array_filter((array) $this->getProperty(Singleton::class, 'singleton'), function($class)
+        {
+            return stripos($class, 'ZN\\Database') !== 0;
+
+        }, ARRAY_FILTER_USE_KEY));
+
         Async::driver('file');
         Async::setProcDirectory(self::directory);
 
@@ -62,6 +71,8 @@ class AsyncTest extends ConsoleExtends
 
         Config::set('Services', 'processor', $this->services);
         Config::set('Database', 'database', $this->connection);
+
+        $this->restoreStatics();
 
         array_map('unlink', array_merge(glob(self::directory . '*'), glob(self::directory . '../php*')));
         rmdir(self::directory);
